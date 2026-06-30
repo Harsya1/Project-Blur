@@ -69,18 +69,17 @@ def draw_hud(frame, hand_info, is_peace_sign, blur_intensity, show_debug):
         hand_color = (100, 100, 100) # Gray
     cv2.putText(frame, hand_text, (hud_x + 130, hud_y + 165), font_body, 0.45, hand_color, 1, cv2.LINE_AA)
     
-    # Finger Status header
-    cv2.putText(frame, "FINGER STATES:", (hud_x + 20, hud_y + 200), font_body, 0.5, (255, 255, 255), 1, cv2.LINE_AA)
-    
-    fingers = ['Thumb', 'Index', 'Middle', 'Ring', 'Pinky']
-    start_y = hud_y + 225
-    
-    for i, finger in enumerate(fingers):
-        y_pos = start_y + (i * 24)
-        cv2.putText(frame, f"{finger.upper():<8}:", (hud_x + 25, y_pos), font_body, 0.45, (160, 160, 160), 1, cv2.LINE_AA)
+    if hand_info:
+        # Finger Status header
+        cv2.putText(frame, "FINGER STATES:", (hud_x + 20, hud_y + 200), font_body, 0.5, (255, 255, 255), 1, cv2.LINE_AA)
         
-        # Determine status
-        if hand_info:
+        fingers = ['Thumb', 'Index', 'Middle', 'Ring', 'Pinky']
+        start_y = hud_y + 225
+        
+        for i, finger in enumerate(fingers):
+            y_pos = start_y + (i * 24)
+            cv2.putText(frame, f"{finger.upper():<8}:", (hud_x + 25, y_pos), font_body, 0.45, (160, 160, 160), 1, cv2.LINE_AA)
+            
             is_extended = hand_info['finger_states'][finger]
             state_text = "EXTENDED" if is_extended else "FOLDED"
             # Color encoding: Blue/Cyan for extended, Gray/Darker for folded
@@ -95,14 +94,14 @@ def draw_hud(frame, hand_info, is_peace_sign, blur_intensity, show_debug):
             else:
                 indicator_color = (0, 0, 255) # Red cross/mismatch
                 marker = "[X]"
-        else:
-            state_text = "N/A"
-            state_color = (80, 80, 80)
-            indicator_color = (80, 80, 80)
-            marker = "[-]"
-            
-        cv2.putText(frame, state_text, (hud_x + 110, y_pos), font_body, 0.45, state_color, 1, cv2.LINE_AA)
-        cv2.putText(frame, marker, (hud_x + 200, y_pos), font_body, 0.4, indicator_color, 1, cv2.LINE_AA)
+                
+            cv2.putText(frame, state_text, (hud_x + 110, y_pos), font_body, 0.45, state_color, 1, cv2.LINE_AA)
+            cv2.putText(frame, marker, (hud_x + 200, y_pos), font_body, 0.4, indicator_color, 1, cv2.LINE_AA)
+    else:
+        # High-tech clean scanning message instead of placeholder lists
+        scan_y = hud_y + 245
+        cv2.putText(frame, "AWAITING TARGET...", (hud_x + 50, scan_y), font_body, 0.5, (150, 150, 150), 1, cv2.LINE_AA)
+        cv2.putText(frame, "[ NO HAND TRACKED ]", (hud_x + 52, scan_y + 25), font_body, 0.4, (80, 80, 80), 1, cv2.LINE_AA)
         
     # Keyboard shortcut instructions at the bottom
     cv2.putText(frame, "[D] Toggle HUD | [Q] Quit", (hud_x + 20, hud_y + hud_h - 15), font_body, 0.35, (120, 120, 120), 1, cv2.LINE_AA)
